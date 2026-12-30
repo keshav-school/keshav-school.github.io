@@ -3,155 +3,392 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Keshav Parent Portal – phone test v2</title>
+<title>Keshav Concept High School – Parent Portal</title>
+<link rel="icon" href="logo.png">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
-  body { font-family: Roboto, Arial, sans-serif; margin: 0; background: #F4F2F5; color: #1C1B1F; }
-  .top { background: #791D12; color: #fff; padding: 14px 16px; font-weight: 700; }
-  .top small { display: block; font-weight: 400; opacity: .85; font-size: 12px; }
-  .card { background: #fff; margin: 12px; padding: 14px; border-radius: 14px; }
-  h3 { margin: 0 0 8px; font-size: 14px; color: #791D12; }
-  label { font-size: 12px; color: #666; display: block; margin-top: 8px; }
-  input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; }
-  .btn { display: block; text-align: center; padding: 12px; margin-top: 10px; border-radius: 22px; background: #791D12;
-         color: #fff; text-decoration: none; font-weight: 600; border: 0; width: 100%; font-size: 14px; box-sizing: border-box; }
-  .btn.gold { background: #E1B030; color: #3B2A00; }
-  .btn.out { background: #fff; color: #791D12; border: 1.5px solid #791D12; }
-  .hint { font-size: 12px; color: #666; margin-top: 6px; }
-  .ok { color: #1E7A3C; font-weight: 600; } .bad { color: #B3261E; font-weight: 600; }
-  pre { white-space: pre-wrap; word-break: break-all; font-size: 11px; background: #f7f7f7; padding: 8px; border-radius: 8px; }
-  img { display: block; margin: 8px auto; }
+  :root { --maroon:#791D12; --gold:#E1B030; --gold-soft:#FBF1D6; --green-bg:#E8F5EC; --green:#1E7A3C;
+          --red:#B3261E; --red-soft:#FCE8E6; --amber:#8A5A00; --amber-soft:#FFF1D6; --muted:#6B6770; --line:#E7E3E8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Roboto,"Segoe UI",Arial,sans-serif; background:#F4F2F5; color:#1C1B1F; }
+  .wrap { max-width:520px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
+  .top { background:var(--maroon); color:#fff; padding:12px 16px; display:flex; align-items:center; gap:10px; }
+  .top img { width:38px; height:38px; border-radius:50%; background:#fff; flex:none; }
+  .top .t1 { font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .top .t2 { font-size:11px; opacity:.85; }
+  .top > div { min-width:0; }
+  .top .right { margin-left:auto; font-size:13px; cursor:pointer; white-space:nowrap; flex:none; }
+  main { flex:1; padding:14px; }
+  .card { background:#fff; border-radius:16px; padding:14px; margin-bottom:12px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+  .card.green { background:var(--green-bg); }
+  .title { font-size:13px; font-weight:700; color:var(--maroon); margin:0 0 10px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; }
+  input { width:100%; padding:12px; border:1px solid #CFC9D2; border-radius:10px; font-size:16px; background:#fff; }
+  .pin { letter-spacing:10px; text-align:center; font-size:20px; }
+  .btn { display:block; width:100%; padding:13px; border:0; border-radius:24px; background:var(--maroon); color:#fff;
+         font-size:15px; font-weight:600; margin-top:14px; cursor:pointer; text-align:center; text-decoration:none; }
+  .btn.outline { background:transparent; color:var(--maroon); border:1.5px solid var(--maroon); }
+  .btn.gold { background:var(--gold); color:#3B2A00; }
+  .btn:disabled { opacity:.5; }
+  .hint { font-size:12px; color:var(--muted); margin-top:6px; line-height:1.4; }
+  .msg { font-size:13px; margin-top:10px; padding:10px; border-radius:10px; display:none; }
+  .msg.err { display:block; background:var(--red-soft); color:var(--red); }
+  .msg.ok { display:block; background:#D7F0DE; color:var(--green); }
+  .tabs { display:flex; gap:6px; overflow-x:auto; margin-bottom:12px; }
+  .tab { padding:8px 14px; border-radius:18px; font-size:13px; font-weight:600; background:#fff; color:var(--muted);
+         border:1px solid var(--line); white-space:nowrap; cursor:pointer; }
+  .tab.on { background:var(--maroon); color:#fff; border-color:var(--maroon); }
+  .tab.add { color:var(--maroon); border-style:dashed; }
+  .child { display:flex; align-items:center; gap:12px; }
+  .avatar { width:48px; height:48px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:17px; flex:none; }
+  .boy { background:#E3EDFB; color:#1F4E8C; } .girl { background:#FBE6EF; color:#8C1F4E; }
+  .n { font-weight:700; font-size:17px; } .c { font-size:12.5px; color:var(--muted); }
+  .pill { display:inline-block; padding:3px 10px; border-radius:12px; font-size:11.5px; font-weight:600; }
+  .pill.due { background:var(--red-soft); color:var(--red); }
+  .pill.part { background:var(--amber-soft); color:var(--amber); }
+  .pill.paid { background:#D7F0DE; color:var(--green); }
+  .pill.sample { background:var(--gold-soft); color:#7A5A00; }
+  .nums { display:flex; justify-content:space-between; text-align:center; margin:10px 0; }
+  .nums span { display:block; font-size:11px; color:var(--muted); } .nums b { font-size:16px; }
+  .bar { height:8px; background:#CFE6D6; border-radius:4px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--green); }
+  .row { display:flex; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:13.5px; }
+  .row:last-child { border-bottom:0; } .row span { color:var(--muted); } .row b { text-align:right; }
+  .pay { display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--line); }
+  .pay:last-child { border-bottom:0; } .pay b { font-size:14px; } .pay div div { font-size:11.5px; color:var(--muted); }
+  .notice { border-left:3px solid var(--gold); padding:6px 10px; margin-bottom:10px; }
+  .notice b { font-size:13.5px; } .notice div { font-size:12.5px; color:#444; margin-top:2px; }
+  .notice small { color:var(--muted); font-size:11px; }
+  .masked { font-family:Consolas,monospace; font-weight:700; }
+  .dim { position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; align-items:flex-end; justify-content:center; z-index:5; }
+  .dim.show { display:flex; }
+  .sheet { background:#fff; width:100%; max-width:520px; border-radius:20px 20px 0 0; padding:16px 16px 24px; max-height:90vh; overflow-y:auto; }
+  .upi { display:flex; align-items:center; gap:8px; background:#F4F2F5; border-radius:10px; padding:10px; margin-top:8px; }
+  .upi code { flex:1; font-size:14px; word-break:break-all; }
+  .upi button { border:0; background:var(--maroon); color:#fff; border-radius:16px; padding:7px 12px; font-weight:600; }
+  #qrBox { display:flex; justify-content:center; margin-top:12px; }
+  #qrBox img, #qrBox canvas { width:200px; height:200px; image-rendering:pixelated; }
+  .foot { text-align:center; font-size:12px; color:var(--muted); padding:10px 14px 18px; }
+  .foot a { color:var(--maroon); font-weight:600; text-decoration:none; }
+  .link { text-align:center; font-size:13px; color:var(--maroon); margin-top:14px; font-weight:600; cursor:pointer; }
+  .hide { display:none !important; }
+  .spin { text-align:center; color:var(--muted); padding:40px 0; }
 </style>
 </head>
 <body>
-<div class="top">Keshav Parent Portal – phone test v2<small>Phase 0 only. No school data here. Page hosted outside Google.</small></div>
+<div class="wrap">
+  <div class="top">
+    <img src="logo.png" alt="">
+    <div><div class="t1">Keshav Concept High School</div><div class="t2" id="sub">Parent Portal</div></div>
+    <div class="right hide" id="btnLogout">Log out</div>
+  </div>
 
-<div class="card">
-  <h3>1 · UPI payment links</h3>
-  <label>UPI ID</label><input id="pa" value="pallerlashravya-4@okicici">
-  <label>Payee name</label><input id="pn" value="Keshav Concept High School">
-  <label>Amount (₹) – use 1 for the test</label><input id="am" value="1" inputmode="decimal">
-  <div class="hint">Use a phone that is NOT the school UPI phone. Cancel in the UPI app if you don't want to pay. Note for each button: did an app open, were the amount and payee filled in, any error text?</div>
-  <a class="btn gold" id="lnkA" href="#">A · Pay with UPI app (upi://)</a>
-  <a class="btn" id="lnkB" href="#" target="_blank" rel="noopener">B · Pay with UPI app (upi://, new tab)</a>
-  <a class="btn" id="lnkC" href="#">C · Open GPay directly (Android intent)</a>
-  <a class="btn" id="lnkD" href="#">D · Open PhonePe directly (Android intent)</a>
-  <button class="btn out" onclick="copyUpi()">E · Copy UPI ID</button>
+  <main>
+    <!-- Loading -->
+    <div id="vLoading" class="spin">Loading…</div>
+
+    <!-- Login -->
+    <div id="vLogin" class="hide">
+      <div class="card">
+        <p class="title">Welcome, parent</p>
+        <label>Mobile number</label>
+        <input id="loMobile" inputmode="numeric" maxlength="14" autocomplete="tel">
+        <label>4-digit PIN</label>
+        <input id="loPin" class="pin" type="password" inputmode="numeric" maxlength="4">
+        <button class="btn" id="btnLogin">Log in</button>
+        <div class="msg" id="loMsg"></div>
+        <div class="hint">5 wrong PINs lock the login for 30 minutes.</div>
+      </div>
+      <div class="card">
+        <p class="title">First time here?</p>
+        <div class="hint" style="margin-top:0">Link your child with your mobile number (as given to the school) and the last 4 digits of your child's Aadhaar number.</div>
+        <button class="btn outline" id="btnGoLink">Link my child</button>
+      </div>
+      <div class="link" id="forgot">Forgot PIN? Contact the school office</div>
+    </div>
+
+    <!-- Link step 1 -->
+    <div id="vLink" class="hide">
+      <div class="card">
+        <p class="title">Link your child · Step 1 of 2</p>
+        <label>Your mobile number (as given to the school)</label>
+        <input id="liMobile" inputmode="numeric" maxlength="14" autocomplete="tel">
+        <label>Last 4 digits of the child's Aadhaar number</label>
+        <input id="liAad" class="pin" inputmode="numeric" maxlength="4">
+        <button class="btn" id="btnFind">Find my child</button>
+        <div class="msg" id="liMsg"></div>
+        <div class="link" id="btnBackLogin">Back to login</div>
+      </div>
+    </div>
+
+    <!-- Link step 2 -->
+    <div id="vPin" class="hide">
+      <div class="card">
+        <p class="title">Link your child · Step 2 of 2</p>
+        <div id="pinKids"></div>
+        <div class="hint">Mobile on school record: <span class="masked" id="pinMob"></span></div>
+      </div>
+      <div class="card">
+        <p class="title">Create your login</p>
+        <div class="hint" style="margin-top:0">From now on you log in with this mobile number and a PIN. Both parents can use the same mobile and PIN.</div>
+        <label>Choose a 4-digit PIN</label>
+        <input id="pin1" class="pin" type="password" inputmode="numeric" maxlength="4">
+        <label>Enter the PIN again</label>
+        <input id="pin2" class="pin" type="password" inputmode="numeric" maxlength="4">
+        <button class="btn" id="btnSetPin">Save and continue</button>
+        <div class="msg" id="pinMsg"></div>
+      </div>
+    </div>
+
+    <!-- Home -->
+    <div id="vHome" class="hide">
+      <div class="tabs" id="tabs"></div>
+      <div id="kid"></div>
+      <div class="card">
+        <p class="title">Notices <span class="pill sample">Sample</span></p>
+        <div class="notice"><b>Winter break</b><div>School closed 1–5 Jan. Classes resume 6 Jan.</div><small>All classes · sample</small></div>
+        <div class="notice"><b>Unit test</b><div>Maths test on 9 Jan. Chapters 4–6.</div><small>Class notice · sample</small></div>
+        <div class="hint">School notices will appear here soon.</div>
+      </div>
+    </div>
+  </main>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<!-- Pay sheet -->
+<div class="dim" id="dimPay"><div class="sheet">
+  <p class="title" id="payTitle">Pay school fee</p>
+  <div class="hint" style="margin-top:0">Balance: <b id="payBal"></b></div>
+  <a class="btn gold" id="payLink" href="#">Pay with UPI app</a>
+  <div class="hint">Or pay to this UPI ID in GPay / PhonePe / Paytm:</div>
+  <div class="upi"><code id="payUpi"></code><button id="btnCopy">Copy</button></div>
   <div class="hint" id="copyRes"></div>
-  <div class="hint">F · QR code (scan with another phone):</div>
-  <img id="qr" width="180" height="180" alt="QR did not load">
-</div>
+  <div class="hint">Or scan this QR code with your UPI app:</div>
+  <div id="qrBox"></div>
+  <div class="hint">After paying, please show the payment screenshot at the school office to get your receipt.</div>
+  <button class="btn outline" id="btnPayClose">Close</button>
+</div></div>
 
-<div class="card">
-  <h3>2 · Remember login</h3>
-  <div id="memRes" class="hint">checking…</div>
-  <button class="btn" onclick="saveMem()">Save test login on this phone</button>
-  <div class="hint">Then close Chrome / WhatsApp fully (swipe it away), open the link again and check that it says "Remembered".</div>
-  <button class="btn out" onclick="clearMem()">Clear test login</button>
-</div>
-
-<div class="card">
-  <h3>3 · Server (Apps Script data, no Google login)</h3>
-  <label>Script /exec URL</label>
-  <input id="api" value="https://script.google.com/macros/s/AKfycbztBsf1tadOc_8FsvDgFlVJumxJ5FOng5nnyIbRapTmrq6O81UsBjvKucx4cMHm4aIX/exec">
-  <div id="pingRes" class="hint">not run</div>
-  <button class="btn" onclick="ping()">Run 3 GET + 1 POST server calls</button>
-</div>
-
-<div class="card">
-  <h3>4 · Results to send back</h3>
-  <pre id="report"></pre>
-  <button class="btn gold" onclick="shareReport()">Send results on WhatsApp</button>
-</div>
+<!-- Add child sheet -->
+<div class="dim" id="dimAdd"><div class="sheet">
+  <p class="title">Add another child</p>
+  <div class="hint" style="margin-top:0">The child must have your mobile number in the school record.</div>
+  <label>Last 4 digits of the child's Aadhaar number</label>
+  <input id="addAad" class="pin" inputmode="numeric" maxlength="4">
+  <button class="btn" id="btnAdd">Add child</button>
+  <div class="msg" id="addMsg"></div>
+  <button class="btn outline" id="btnAddClose">Close</button>
+</div></div>
 
 <script>
-  var R = { page: "v2", pageLoadMs: Math.round(performance.now()) };
-  function $(id) { return document.getElementById(id); }
+/* ── Settings ─────────────────────────────────────────────────────────────────
+   Paste the Web app URL of the "Keshav Parent Portal" Apps Script (ends in /exec). */
+var API_URL ="https://script.google.com/macros/s/AKfycbwIi1vdY-yGfBpzjjwYdus_5t9vidMa54MTPJSw9f3Xd55ZuT38o-w5r5vXeGfpvr4O/exec";
+/* ─────────────────────────────────────────────────────────────────────────── */
 
-  function upiQuery() {
-    return "pa=" + encodeURIComponent($("pa").value.trim()) +
-      "&pn=" + encodeURIComponent($("pn").value.trim()) +
-      "&am=" + encodeURIComponent($("am").value.trim()) +
-      "&cu=INR&tn=" + encodeURIComponent("Keshav fee test");
-  }
-  function buildLinks() {
-    var q = upiQuery();
-    $("lnkA").href = "upi://pay?" + q;
-    $("lnkB").href = "upi://pay?" + q;
-    $("lnkC").href = "intent://pay?" + q + "#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end";
-    $("lnkD").href = "intent://pay?" + q + "#Intent;scheme=upi;package=com.phonepe.app;end";
-    $("qr").src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent("upi://pay?" + q);
-  }
-  ["pa", "pn", "am"].forEach(function (id) { $(id).addEventListener("input", buildLinks); });
-  ["lnkA", "lnkB", "lnkC", "lnkD"].forEach(function (id) {
-    $(id).addEventListener("click", function () { R["clicked_" + id] = new Date().toLocaleTimeString(); report(); });
+var TOKEN_KEY = "kcParentToken", HOME_KEY = "kcParentHome";
+var state = { ticket: "", home: null, sel: 0, info: null };
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+  return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function rs(n) { return "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN"); }
+function digits(s) { return String(s || "").replace(/\D/g, ""); }
+function token() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
+function setToken(t) { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+
+function show(view) {
+  ["vLoading", "vLogin", "vLink", "vPin", "vHome"].forEach(function (v) { $(v).classList.toggle("hide", v !== view); });
+  $("btnLogout").classList.toggle("hide", view !== "vHome");
+  window.scrollTo(0, 0);
+}
+function msg(id, text, ok) { var m = $(id); m.textContent = text || ""; m.className = "msg" + (text ? (ok ? " ok" : " err") : ""); }
+
+function api(body) {
+  if (API_URL.indexOf("/exec") < 0) return Promise.reject(new Error("Portal is not set up yet (API_URL)."));
+  return fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); })
+    .catch(function () { throw new Error("No internet or the school server is busy. Please try again."); });
+}
+/** Runs a request with the button disabled; calls done(json) on success, puts the error text in msgId. */
+function run(btn, msgId, body, done) {
+  btn.disabled = true; msg(msgId, "");
+  api(body).then(function (j) {
+    btn.disabled = false;
+    if (j.status === "success") return done(j);
+    if (j.code === "AUTH") return logoutLocal();
+    msg(msgId, j.message || "Something went wrong.");
+  }).catch(function (e) { btn.disabled = false; msg(msgId, e.message); });
+}
+
+/* ── Footer / help ── */
+function renderFoot(info) {
+  if (info) state.info = info;
+  var i = state.info || {};
+  var m = digits(i.helpMobile);
+  $("foot").innerHTML = m
+    ? "Help: " + esc(i.helpName || "School office") + " · <a href=\"tel:" + m + "\">" + esc(m.slice(0, 5) + " " + m.slice(5)) + "</a>"
+    : "Help: please contact the school office.";
+}
+
+/* ── Login ── */
+$("btnLogin").onclick = function () {
+  run(this, "loMsg", { action: "login", mobile: $("loMobile").value, pin: $("loPin").value }, function (j) {
+    setToken(j.token); $("loPin").value = ""; loadHome();
   });
-  $("qr").onload = function () { R.qrLoaded = true; report(); };
-  $("qr").onerror = function () { R.qrLoaded = false; report(); };
+};
+$("loPin").onkeydown = function (e) { if (e.key === "Enter") $("btnLogin").click(); };
+$("btnGoLink").onclick = function () { msg("liMsg", ""); $("liMobile").value = $("loMobile").value; show("vLink"); };
+$("btnBackLogin").onclick = function () { show("vLogin"); };
+$("forgot").onclick = function () {
+  var i = state.info || {};
+  alert("Forgot PIN? Please contact " + (i.helpName || "the school office") + (i.helpMobile ? " (" + i.helpMobile + ")" : "") +
+        ". The school will reset your login and you can link your child again.");
+};
 
-  function copyUpi() {
-    var v = $("pa").value.trim();
-    function done(ok) { $("copyRes").innerHTML = ok ? '<span class="ok">Copied: ' + v + '</span>' : '<span class="bad">Copy blocked</span>'; R.copy = ok; report(); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(v).then(function () { done(true); }, function () { done(fallbackCopy(v)); });
-    } else done(fallbackCopy(v));
-  }
-  function fallbackCopy(v) {
-    try { var t = document.createElement("textarea"); t.value = v; document.body.appendChild(t); t.select();
-      var ok = document.execCommand("copy"); document.body.removeChild(t); return ok; } catch (e) { return false; }
-  }
+/* ── Link ── */
+$("btnFind").onclick = function () {
+  run(this, "liMsg", { action: "link", mobile: $("liMobile").value, aadhaar4: $("liAad").value }, function (j) {
+    state.ticket = j.ticket;
+    $("pinKids").innerHTML = j.children.map(function (k) {
+      return '<div class="child" style="margin-bottom:8px"><div class="avatar boy">' + esc(initials(k.name)) +
+        '</div><div><div class="n">' + esc(k.name) + '</div><div class="c">' + esc(k.cls) + ' class</div></div></div>';
+    }).join("");
+    $("pinMob").textContent = j.mobileMasked;
+    $("pin1").value = $("pin2").value = ""; msg("pinMsg", "");
+    show("vPin");
+  });
+};
+$("btnSetPin").onclick = function () {
+  if (!/^\d{4}$/.test($("pin1").value)) return msg("pinMsg", "The PIN must be exactly 4 digits.");
+  if ($("pin1").value !== $("pin2").value) return msg("pinMsg", "The two PINs are not the same.");
+  run(this, "pinMsg", { action: "setPin", ticket: state.ticket, pin: $("pin1").value }, function (j) {
+    setToken(j.token); state.ticket = ""; loadHome();
+  });
+};
 
-  function memCheck() {
-    try { var l = localStorage.getItem("kcTest");
-      $("memRes").innerHTML = l ? '<span class="ok">Remembered (saved ' + l + ')</span>' : "Nothing saved yet";
-      R.localStorage = l ? "remembered" : "empty";
-    } catch (e) { $("memRes").innerHTML = '<span class="bad">Storage blocked</span>'; R.localStorage = "blocked"; }
-    report();
-  }
-  function saveMem() { try { localStorage.setItem("kcTest", new Date().toLocaleString()); } catch (e) {} memCheck(); }
-  function clearMem() { try { localStorage.removeItem("kcTest"); } catch (e) {} memCheck(); }
+/* ── Home ── */
+function loadHome() {
+  var cached = null;
+  try { cached = JSON.parse(localStorage.getItem(HOME_KEY) || "null"); } catch (e) {}
+  if (cached) renderHome(cached); else show("vLoading");
+  api({ action: "home", token: token() }).then(function (j) {
+    if (j.status === "success") { try { localStorage.setItem(HOME_KEY, JSON.stringify(j)); } catch (e) {} return renderHome(j); }
+    if (j.code === "AUTH") return logoutLocal();
+    if (!cached) { show("vLogin"); msg("loMsg", j.message || "Something went wrong."); }
+  }).catch(function (e) { if (!cached) { show("vLogin"); msg("loMsg", e.message); } });
+}
 
-  // fetch() to another site sends no Google cookies by default, so the phone's Google accounts don't matter.
-  function ping() {
-    var url = $("api").value.trim(), times = [];
-    $("pingRes").textContent = "running…";
-    function fail(where, err) { R.pingError = where + ": " + err; $("pingRes").innerHTML = '<span class="bad">' + R.pingError + "</span>"; report(); }
-    function oneGet() {
-      var t0 = Date.now();
-      fetch(url + "?action=ping&sentAt=" + encodeURIComponent(new Date().toISOString()))
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
-          if (j.status !== "success") throw new Error(JSON.stringify(j));
-          times.push(Date.now() - t0);
-          if (times.length < 3) oneGet(); else onePost();
-        })
-        .catch(function (e) { fail("GET", e); });
-    }
-    function onePost() {
-      var t0 = Date.now();
-      fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-                   body: JSON.stringify({ action: "ping", sentAt: new Date().toISOString() }) })
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
-          if (j.method !== "POST") throw new Error(JSON.stringify(j));
-          R.getMs = times.join(", "); R.postMs = Date.now() - t0; delete R.pingError;
-          $("pingRes").innerHTML = '<span class="ok">GET ' + times.join(" / ") + " ms · POST " + R.postMs + " ms</span>";
-          report();
-        })
-        .catch(function (e) { fail("POST", e); });
-    }
-    oneGet();
-  }
+function renderHome(h) {
+  state.home = h; renderFoot(h.info);
+  if (state.sel >= h.children.length) state.sel = 0;
+  $("sub").textContent = greeting();
+  $("tabs").innerHTML = h.children.map(function (k, i) {
+    return '<div class="tab' + (i === state.sel ? " on" : "") + '" data-i="' + i + '">' + esc(k.name.split(" ")[0]) + "</div>";
+  }).join("") + '<div class="tab add" id="tabAdd">+ Add child</div>';
+  Array.prototype.forEach.call(document.querySelectorAll(".tab[data-i]"), function (t) {
+    t.onclick = function () { state.sel = Number(t.getAttribute("data-i")); renderHome(state.home); };
+  });
+  $("tabAdd").onclick = function () { $("addAad").value = ""; msg("addMsg", ""); $("dimAdd").classList.add("show"); };
 
-  function report() {
-    R.userAgent = navigator.userAgent;
-    R.screen = screen.width + "x" + screen.height;
-    $("report").textContent = Object.keys(R).map(function (k) { return k + ": " + R[k]; }).join("\n");
-  }
-  function shareReport() {
-    location.href = "https://wa.me/?text=" + encodeURIComponent("Keshav portal test v2\n" + $("report").textContent);
-  }
+  var k = h.children[state.sel];
+  if (!k) { $("kid").innerHTML = '<div class="card"><div class="hint" style="margin-top:0">No active child is linked to this login. Please contact the school office.</div></div>'; show("vHome"); return; }
+  var g = /girl/i.test(k.gender) ? "girl" : "boy";
+  var pct = k.total > 0 ? Math.max(0, Math.min(100, Math.round(k.paid * 100 / k.total))) : 0;
+  var pill = k.balance <= 0 && k.total > 0 ? '<span class="pill paid">Fully paid</span>'
+    : (k.balance * 2 >= k.total ? '<span class="pill due">Due</span>' : '<span class="pill part">Partly paid</span>');
+  var receipts = k.receipts.length ? k.receipts.map(function (r) {
+    return '<div class="pay"><div><b>' + rs(r.amount) + '</b><div>' + esc(r.date) + (r.mode ? " · " + esc(r.mode) : "") +
+      (r.receipt ? " · Rcpt " + esc(r.receipt) : "") + '</div></div><span class="pill paid">Received</span></div>';
+  }).join("") : '<div class="hint" style="margin-top:0">No school fee payments yet.</div>';
+  var i = state.info || {}, help = digits(i.helpMobile);
 
-  buildLinks(); memCheck(); report();
+  $("kid").innerHTML =
+    '<div class="card"><div class="child"><div class="avatar ' + g + '">' + esc(initials(k.name)) + '</div><div>' +
+      '<div class="n">' + esc(k.name) + '</div><div class="c">' + esc(k.cls) + ' class · ID #' + esc(k.id) + '</div></div></div></div>' +
+    '<div class="card green"><div style="display:flex;justify-content:space-between;align-items:center">' +
+      '<p class="title" style="margin:0">School fee</p>' + pill + '</div>' +
+      '<div class="nums"><div><span>Total</span><b>' + rs(k.total) + '</b></div><div><span>Paid</span><b>' + rs(k.paid) +
+      '</b></div><div><span>Balance</span><b style="color:' + (k.balance > 0 ? "var(--red)" : "var(--green)") + '">' + rs(Math.max(0, k.balance)) + '</b></div></div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      (k.balance > 0 ? '<button class="btn gold" id="btnPay">Pay school fee</button>' : "") +
+      '<div class="hint" style="text-align:center">Payments show here after the school records them.</div></div>' +
+    '<div class="card"><p class="title">School fee receipts</p>' + receipts + '</div>' +
+    '<div class="card"><p class="title">Child details</p>' +
+      row("Class", k.cls) + row("Student ID", "#" + k.id) + row("Father", k.father) + row("Mother", k.mother) +
+      row("Aadhaar", k.aadhaarMasked, true) + row("Mobile on record", h.mobileMasked, true) +
+      row("Class teacher", k.classTeacher) +
+      row("School phone", help ? help.slice(0, 5) + " " + help.slice(5) : "") +
+      '<div class="hint">Something wrong? Please tell the school office.</div></div>';
+  if ($("btnPay")) $("btnPay").onclick = function () { openPay(k); };
+  show("vHome");
+}
+function row(label, value, mono) {
+  return value ? '<div class="row"><span>' + esc(label) + '</span><b' + (mono ? ' class="masked"' : "") + '>' + esc(value) + "</b></div>" : "";
+}
+function initials(n) { return String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join(""); }
+function greeting() { var h = new Date().getHours(); return h < 12 ? "Good Morning!" : (h < 17 ? "Good Afternoon!" : "Good Evening!"); }
+
+/* ── Pay ── */
+function openPay(k) {
+  var i = state.info || {}, upi = String(i.upiId || "").trim();
+  $("payTitle").textContent = "Pay school fee – " + k.name.split(" ")[0];
+  $("payBal").textContent = rs(k.balance);
+  $("copyRes").textContent = "";
+  if (!upi) {
+    $("payUpi").textContent = "Not available, please pay at the school office.";
+    $("payLink").classList.add("hide"); $("qrBox").innerHTML = "";
+  } else {
+    var uri = "upi://pay?pa=" + encodeURIComponent(upi) + "&pn=" + encodeURIComponent(i.payee || "Keshav Concept High School") + "&cu=INR";
+    $("payUpi").textContent = upi;
+    $("payLink").href = uri; $("payLink").classList.remove("hide");
+    drawQr(uri);
+  }
+  $("dimPay").classList.add("show");
+}
+function drawQr(text) {
+  var box = $("qrBox");
+  if (typeof qrcode !== "function") { box.innerHTML = '<div class="hint">QR code could not load. Please use the UPI ID above.</div>'; return; }
+  var q = qrcode(0, "M"); q.addData(text); q.make();
+  box.innerHTML = q.createImgTag(6, 12);
+}
+$("btnCopy").onclick = function () {
+  var v = $("payUpi").textContent;
+  function done(ok) { $("copyRes").textContent = ok ? "Copied: " + v : "Copy blocked. Please type the UPI ID."; }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(function () { done(true); }, function () { done(fallbackCopy(v)); });
+  else done(fallbackCopy(v));
+};
+function fallbackCopy(v) {
+  try { var t = document.createElement("textarea"); t.value = v; document.body.appendChild(t); t.select();
+    var ok = document.execCommand("copy"); document.body.removeChild(t); return ok; } catch (e) { return false; }
+}
+$("btnPayClose").onclick = function () { $("dimPay").classList.remove("show"); };
+
+/* ── Add child ── */
+$("btnAdd").onclick = function () {
+  run(this, "addMsg", { action: "addChild", token: token(), aadhaar4: $("addAad").value }, function (j) {
+    msg("addMsg", "Added: " + j.added.join(", "), true);
+    state.sel = (state.home ? state.home.children.length : 0);
+    setTimeout(function () { $("dimAdd").classList.remove("show"); loadHome(); }, 900);
+  });
+};
+$("btnAddClose").onclick = function () { $("dimAdd").classList.remove("show"); };
+
+/* ── Logout ── */
+$("btnLogout").onclick = function () {
+  if (!confirm("Log out from this phone?")) return;
+  var t = token(); logoutLocal(); if (t) api({ action: "logout", token: t }).catch(function () {});
+};
+function logoutLocal() {
+  setToken(""); try { localStorage.removeItem(HOME_KEY); } catch (e) {}
+  state.home = null; state.sel = 0; $("sub").textContent = "Parent Portal"; show("vLogin");
+}
+
+/* ── Start ── */
+renderFoot(null);
+if (token()) loadHome(); else show("vLogin");
+api({ action: "info" }).then(function (j) { if (j.status === "success") renderFoot(j.info); })
+  .catch(function (e) { if (!token()) msg("loMsg", e.message); });
 </script>
 </body>
 </html>
