@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keshav Parent Portal – phone test v2</title>
+<style>
+  body { font-family: Roboto, Arial, sans-serif; margin: 0; background: #F4F2F5; color: #1C1B1F; }
+  .top { background: #791D12; color: #fff; padding: 14px 16px; font-weight: 700; }
+  .top small { display: block; font-weight: 400; opacity: .85; font-size: 12px; }
+  .card { background: #fff; margin: 12px; padding: 14px; border-radius: 14px; }
+  h3 { margin: 0 0 8px; font-size: 14px; color: #791D12; }
+  label { font-size: 12px; color: #666; display: block; margin-top: 8px; }
+  input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; }
+  .btn { display: block; text-align: center; padding: 12px; margin-top: 10px; border-radius: 22px; background: #791D12;
+         color: #fff; text-decoration: none; font-weight: 600; border: 0; width: 100%; font-size: 14px; box-sizing: border-box; }
+  .btn.gold { background: #E1B030; color: #3B2A00; }
+  .btn.out { background: #fff; color: #791D12; border: 1.5px solid #791D12; }
+  .hint { font-size: 12px; color: #666; margin-top: 6px; }
+  .ok { color: #1E7A3C; font-weight: 600; } .bad { color: #B3261E; font-weight: 600; }
+  pre { white-space: pre-wrap; word-break: break-all; font-size: 11px; background: #f7f7f7; padding: 8px; border-radius: 8px; }
+  img { display: block; margin: 8px auto; }
+</style>
+</head>
+<body>
+<div class="top">Keshav Parent Portal – phone test v2<small>Phase 0 only. No school data here. Page hosted outside Google.</small></div>
+
+<div class="card">
+  <h3>1 · UPI payment links</h3>
+  <label>UPI ID</label><input id="pa" value="pallerlashravya-4@okicici">
+  <label>Payee name</label><input id="pn" value="Keshav Concept High School">
+  <label>Amount (₹) – use 1 for the test</label><input id="am" value="1" inputmode="decimal">
+  <div class="hint">Use a phone that is NOT the school UPI phone. Cancel in the UPI app if you don't want to pay. Note for each button: did an app open, were the amount and payee filled in, any error text?</div>
+  <a class="btn gold" id="lnkA" href="#">A · Pay with UPI app (upi://)</a>
+  <a class="btn" id="lnkB" href="#" target="_blank" rel="noopener">B · Pay with UPI app (upi://, new tab)</a>
+  <a class="btn" id="lnkC" href="#">C · Open GPay directly (Android intent)</a>
+  <a class="btn" id="lnkD" href="#">D · Open PhonePe directly (Android intent)</a>
+  <button class="btn out" onclick="copyUpi()">E · Copy UPI ID</button>
+  <div class="hint" id="copyRes"></div>
+  <div class="hint">F · QR code (scan with another phone):</div>
+  <img id="qr" width="180" height="180" alt="QR did not load">
+</div>
+
+<div class="card">
+  <h3>2 · Remember login</h3>
+  <div id="memRes" class="hint">checking…</div>
+  <button class="btn" onclick="saveMem()">Save test login on this phone</button>
+  <div class="hint">Then close Chrome / WhatsApp fully (swipe it away), open the link again and check that it says "Remembered".</div>
+  <button class="btn out" onclick="clearMem()">Clear test login</button>
+</div>
+
+<div class="card">
+  <h3>3 · Server (Apps Script data, no Google login)</h3>
+  <label>Script /exec URL</label>
+  <input id="api" value="https://script.google.com/macros/s/AKfycbztBsf1tadOc_8FsvDgFlVJumxJ5FOng5nnyIbRapTmrq6O81UsBjvKucx4cMHm4aIX/exec">
+  <div id="pingRes" class="hint">not run</div>
+  <button class="btn" onclick="ping()">Run 3 GET + 1 POST server calls</button>
+</div>
+
+<div class="card">
+  <h3>4 · Results to send back</h3>
+  <pre id="report"></pre>
+  <button class="btn gold" onclick="shareReport()">Send results on WhatsApp</button>
+</div>
+
+<script>
+  var R = { page: "v2", pageLoadMs: Math.round(performance.now()) };
+  function $(id) { return document.getElementById(id); }
+
+  function upiQuery() {
+    return "pa=" + encodeURIComponent($("pa").value.trim()) +
+      "&pn=" + encodeURIComponent($("pn").value.trim()) +
+      "&am=" + encodeURIComponent($("am").value.trim()) +
+      "&cu=INR&tn=" + encodeURIComponent("Keshav fee test");
+  }
+  function buildLinks() {
+    var q = upiQuery();
+    $("lnkA").href = "upi://pay?" + q;
+    $("lnkB").href = "upi://pay?" + q;
+    $("lnkC").href = "intent://pay?" + q + "#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end";
+    $("lnkD").href = "intent://pay?" + q + "#Intent;scheme=upi;package=com.phonepe.app;end";
+    $("qr").src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent("upi://pay?" + q);
+  }
+  ["pa", "pn", "am"].forEach(function (id) { $(id).addEventListener("input", buildLinks); });
+  ["lnkA", "lnkB", "lnkC", "lnkD"].forEach(function (id) {
+    $(id).addEventListener("click", function () { R["clicked_" + id] = new Date().toLocaleTimeString(); report(); });
+  });
+  $("qr").onload = function () { R.qrLoaded = true; report(); };
+  $("qr").onerror = function () { R.qrLoaded = false; report(); };
+
+  function copyUpi() {
+    var v = $("pa").value.trim();
+    function done(ok) { $("copyRes").innerHTML = ok ? '<span class="ok">Copied: ' + v + '</span>' : '<span class="bad">Copy blocked</span>'; R.copy = ok; report(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(v).then(function () { done(true); }, function () { done(fallbackCopy(v)); });
+    } else done(fallbackCopy(v));
+  }
+  function fallbackCopy(v) {
+    try { var t = document.createElement("textarea"); t.value = v; document.body.appendChild(t); t.select();
+      var ok = document.execCommand("copy"); document.body.removeChild(t); return ok; } catch (e) { return false; }
+  }
+
+  function memCheck() {
+    try { var l = localStorage.getItem("kcTest");
+      $("memRes").innerHTML = l ? '<span class="ok">Remembered (saved ' + l + ')</span>' : "Nothing saved yet";
+      R.localStorage = l ? "remembered" : "empty";
+    } catch (e) { $("memRes").innerHTML = '<span class="bad">Storage blocked</span>'; R.localStorage = "blocked"; }
+    report();
+  }
+  function saveMem() { try { localStorage.setItem("kcTest", new Date().toLocaleString()); } catch (e) {} memCheck(); }
+  function clearMem() { try { localStorage.removeItem("kcTest"); } catch (e) {} memCheck(); }
+
+  // fetch() to another site sends no Google cookies by default, so the phone's Google accounts don't matter.
+  function ping() {
+    var url = $("api").value.trim(), times = [];
+    $("pingRes").textContent = "running…";
+    function fail(where, err) { R.pingError = where + ": " + err; $("pingRes").innerHTML = '<span class="bad">' + R.pingError + "</span>"; report(); }
+    function oneGet() {
+      var t0 = Date.now();
+      fetch(url + "?action=ping&sentAt=" + encodeURIComponent(new Date().toISOString()))
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j.status !== "success") throw new Error(JSON.stringify(j));
+          times.push(Date.now() - t0);
+          if (times.length < 3) oneGet(); else onePost();
+        })
+        .catch(function (e) { fail("GET", e); });
+    }
+    function onePost() {
+      var t0 = Date.now();
+      fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+                   body: JSON.stringify({ action: "ping", sentAt: new Date().toISOString() }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j.method !== "POST") throw new Error(JSON.stringify(j));
+          R.getMs = times.join(", "); R.postMs = Date.now() - t0; delete R.pingError;
+          $("pingRes").innerHTML = '<span class="ok">GET ' + times.join(" / ") + " ms · POST " + R.postMs + " ms</span>";
+          report();
+        })
+        .catch(function (e) { fail("POST", e); });
+    }
+    oneGet();
+  }
+
+  function report() {
+    R.userAgent = navigator.userAgent;
+    R.screen = screen.width + "x" + screen.height;
+    $("report").textContent = Object.keys(R).map(function (k) { return k + ": " + R[k]; }).join("\n");
+  }
+  function shareReport() {
+    location.href = "https://wa.me/?text=" + encodeURIComponent("Keshav portal test v2\n" + $("report").textContent);
+  }
+
+  buildLinks(); memCheck(); report();
+</script>
+</body>
+</html>
