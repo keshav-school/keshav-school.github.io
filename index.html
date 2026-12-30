@@ -144,12 +144,6 @@
     <div id="vHome" class="hide">
       <div class="tabs" id="tabs"></div>
       <div id="kid"></div>
-      <div class="card">
-        <p class="title">Notices <span class="pill sample">Sample</span></p>
-        <div class="notice"><b>Winter break</b><div>School closed 1–5 Jan. Classes resume 6 Jan.</div><small>All classes · sample</small></div>
-        <div class="notice"><b>Unit test</b><div>Maths test on 9 Jan. Chapters 4–6.</div><small>Class notice · sample</small></div>
-        <div class="hint">School notices will appear here soon.</div>
-      </div>
     </div>
   </main>
 
@@ -313,16 +307,21 @@ function renderHome(h) {
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       (k.balance > 0 ? '<button class="btn gold" id="btnPay">Pay school fee</button>' : "") +
       '<div class="hint" style="text-align:center">Payments show here after the school records them.</div></div>' +
-    '<div class="card"><p class="title">School fee receipts</p>' + receipts + '</div>' +
+    NOTICES_HTML +
     '<div class="card"><p class="title">Child details</p>' +
       row("Class", k.cls) + row("Student ID", "#" + k.id) + row("Father", k.father) + row("Mother", k.mother) +
       row("Aadhaar", k.aadhaarMasked, true) + row("Mobile on record", h.mobileMasked, true) +
       row("Class teacher", k.classTeacher) +
       row("School phone", help ? help.slice(0, 5) + " " + help.slice(5) : "") +
-      '<div class="hint">Something wrong? Please tell the school office.</div></div>';
+      '<div class="hint">Something wrong? Please tell the school office.</div></div>' +
+    '<div class="card"><p class="title">School fee receipts</p>' + receipts + '</div>';
   if ($("btnPay")) $("btnPay").onclick = function () { openPay(k); };
   show("vHome");
 }
+var NOTICES_HTML = '<div class="card"><p class="title">Notices <span class="pill sample">Sample</span></p>' +
+  '<div class="notice"><b>Winter break</b><div>School closed 1–5 Jan. Classes resume 6 Jan.</div><small>All classes · sample</small></div>' +
+  '<div class="notice"><b>Unit test</b><div>Maths test on 9 Jan. Chapters 4–6.</div><small>Class notice · sample</small></div>' +
+  '<div class="hint">School notices will appear here soon.</div></div>';
 function row(label, value, mono) {
   return value ? '<div class="row"><span>' + esc(label) + '</span><b' + (mono ? ' class="masked"' : "") + '>' + esc(value) + "</b></div>" : "";
 }
